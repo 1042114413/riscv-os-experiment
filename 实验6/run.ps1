@@ -7,8 +7,11 @@ $target = 'target/riscv64gc-unknown-none-elf/release/os'
 $cargoArgs = @('build', '--locked', '--release')
 if ($Offline) { $cargoArgs += '--offline' }
 $oldBootstrap = $env:RUSTC_BOOTSTRAP
+$oldRustFlags = $env:RUSTFLAGS
 Push-Location $PSScriptRoot
 try {
+    # Cargo merges target rustflags from parent directories in the course repository.
+    $env:RUSTFLAGS = '-C link-arg=-Tsrc/linker.ld'
     if (-not (Get-Command $Qemu -ErrorAction SilentlyContinue)) {
         $installed = Join-Path $env:ProgramFiles 'qemu/qemu-system-riscv64.exe'
         if (Test-Path -LiteralPath $installed) { $Qemu = $installed }
@@ -31,5 +34,6 @@ try {
     } finally { Pop-Location }
 } finally {
     $env:RUSTC_BOOTSTRAP = $oldBootstrap
+    $env:RUSTFLAGS = $oldRustFlags
     Pop-Location
 }

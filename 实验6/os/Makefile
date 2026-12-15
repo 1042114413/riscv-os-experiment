@@ -14,7 +14,7 @@ build: $(KERNEL_BIN)
 
 kernel:
 	$(MAKE) -C ../user build
-	cargo build --locked --release
+	RUSTFLAGS="-C link-arg=-Tsrc/linker.ld" cargo build --locked --release
 
 $(KERNEL_BIN): kernel
 	$(OBJCOPY) $(KERNEL_ELF) --strip-all -O binary $@

@@ -3,7 +3,7 @@
 build: elf
 
 elf:
-	cargo build --locked --release
+	RUSTFLAGS="-C link-arg=-Tsrc/linker.ld" cargo build --locked --release
 
 clean:
 	cargo clean
